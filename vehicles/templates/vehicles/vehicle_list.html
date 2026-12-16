@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Vehicles</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 1000px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        .add-btn {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #16a34a;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>My Vehicles</h2>
+
+    <a href="{% url 'add_vehicle' %}" class="add-btn">
+        + Add New Vehicle
+    </a>
+
+    {% if vehicles %}
+
+    <table>
+        <tr>
+            <th>Vehicle Number</th>
+            <th>Brand</th>
+            <th>Model</th>
+            <th>Year</th>
+            <th>Fuel Type</th>
+            <th>Current KM</th>
+            <th>Action</th>
+        </tr>
+
+        {% for vehicle in vehicles %}
+
+        <tr>
+            <td>{{ vehicle.vehicle_number }}</td>
+            <td>{{ vehicle.brand }}</td>
+            <td>{{ vehicle.model }}</td>
+            <td>{{ vehicle.manufacturing_year }}</td>
+            <td>{{ vehicle.fuel_type }}</td>
+            <td>{{ vehicle.current_odometer }}</td>
+            <td>
+    <a href="{% url 'edit_vehicle' vehicle.id %}">
+        Edit
+    </a>
+     <a href="{% url 'delete_vehicle' vehicle.id %}">
+        Delete 
+    </a>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <div class="empty">
+        <h3>No Vehicles Added Yet!</h3>
+        <p>Please add your first vehicle.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reminder List - Vehicle Health System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 25px 0;
+        }
+
+        .add-btn {
+            background: #2563eb;
+            color: white;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        th {
+            background: #1e293b;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .pending {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .completed {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Vehicle Reminder Management</h2>
+
+    <div class="top">
+        
+<h3>
+    {% if filter_type == 'today' %}
+        Due Today Reminders
+    {% elif filter_type == 'upcoming' %}
+        Upcoming Reminders (7 Days)
+    {% elif filter_type == 'overdue' %}
+        Overdue Reminders
+    {% elif filter_type == 'completed' %}
+        Completed Reminders
+    {% else %}
+        All Reminders
+    {% endif %}
+</h3>
+
+
+        <a href="{% url 'add_reminder' %}" class="add-btn">
+            + Add Reminder
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Vehicle Number</th>
+                    <th>Reminder Title</th>
+                    <th>Reminder Type</th>
+                    <th>Description</th>
+                    <th>Reminder Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                
+{% for reminder in reminders %}
+
+<tr>
+
+    <td>{{ reminder.vehicle.vehicle_number }}</td>
+
+    <td>{{ reminder.title }}</td>
+
+    <td>{{ reminder.get_reminder_type_display }}</td>
+
+    <td>{{ reminder.description|default:"-" }}</td>
+
+    <td>{{ reminder.reminder_date|date:"d-m-Y" }}</td>
+
+    <td>
+        {% if reminder.status == "Pending" %}
+            <span class="pending">Pending</span>
+        {% else %}
+            <span class="completed">Completed</span>
+        {% endif %}
+    </td>
+
+    <td>
+
+        <a href="{% url 'edit_reminder' reminder.id %}"
+           style="
+           background: #2563eb;
+           color: white;
+           padding: 8px 12px;
+           text-decoration: none;
+           border-radius: 5px;
+           display: inline-block;
+           margin: 3px;
+           ">
+            Edit
+        </a>
+        <a href="{% url 'delete_reminder' reminder.id %}"
+   style="
+   background: #dc2626;
+   color: white;
+   padding: 8px 12px;
+   text-decoration: none;
+   border-radius: 5px;
+   display: inline-block;
+   margin: 3px;
+   ">
+    Delete
+</a>
+
+        {% if reminder.status == "Pending" %}
+
+            <form method="POST"
+                  action="{% url 'complete_reminder' reminder.id %}"
+                  style="display: inline-block;">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        style="
+                        background: #16a34a;
+                        color: white;
+                        padding: 8px 12px;
+                        border: none;
+                        border-radius: 5px;
+                        cursor: pointer;
+                        ">
+                    Mark Completed
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <span style="color: green; font-weight: bold;">
+                Completed
+            </span>
+
+        {% endif %}
+
+    </td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+    <td colspan="7" class="empty">
+        No reminders found. Please add your first reminder.
+    </td>
+</tr>
+
+
+
+
+{% endfor %}
+
+</tbody>
+</table>
+
+</div>
+
+<a href="{% url 'home' %}" class="back">
+    ← Back to Dashboard
+</a>
+
+</div>
+
+</body>
+</html>

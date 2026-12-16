@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Service History - Vehicle Health System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 1100px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .add-btn {
+            display: inline-block;
+            background: #16a34a;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .edit-btn {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 8px 16px;
+    text-decoration: none;
+    border-radius: 5px;
+    margin: 5px;
+    white-space: nowrap;
+}
+
+    .delete-btn {
+         display: inline-block;
+         background: #dc3545;
+         color: white;
+         padding: 8px 16px;
+         text-decoration: none;
+         border-radius: 5px;
+         margin: 5px;
+         white-space: nowrap;
+}
+
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+}
+        .empty {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Vehicle Service History</h2>
+
+    <a href="{% url 'add_service' %}" class="add-btn">
+        + Add New Service
+    </a>
+
+    {% if services %}
+
+    <table>
+
+        <tr>
+            <th>Vehicle Number</th>
+            <th>Service Type</th>
+            <th>Service Center</th>
+            <th>Service Date</th>
+            <th>Odometer (KM)</th>
+            <th>Cost (₹)</th>
+            <th>Next Service Date</th>
+            <th>Action</th>
+        </tr>
+
+        {% for service in services %}
+
+        <tr>
+            <td>{{ service.vehicle.vehicle_number }}</td>
+            <td>{{ service.service_type }}</td>
+            <td>{{ service.service_center }}</td>
+            <td>{{ service.service_date }}</td>
+            <td>{{ service.odometer_reading }}</td>
+            <td>{{ service.cost }}</td>
+            <td>{{ service.next_service_date|default:"Not Set" }}</td>
+
+            <td>
+    <div class="action-buttons">
+
+        <a href="{% url 'edit_service' service.id %}"
+           class="edit-btn">
+            Edit
+        </a>
+
+        <a href="{% url 'delete_service' service.id %}"
+           class="delete-btn">
+            Delete
+        </a>
+
+    </div>
+</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <div class="empty">
+        <h3>No Service Records Found</h3>
+        <p>Please add your first vehicle service record.</p>
+    </div>
+
+    {% endif %}
+
+    <p>
+        <a href="{% url 'home' %}">Back to Dashboard</a>
+    </p>
+
+</div>
+
+</body>
+</html>
