@@ -1,119 +1,230 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>My Vehicles</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            padding: 30px;
-        }
-
-        .container {
-            background: white;
-            max-width: 1000px;
-            margin: auto;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-
-        h2 {
-            text-align: center;
-            color: #1e293b;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 25px;
-        }
-
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: center;
-        }
-
-        th {
-            background: #2563eb;
-            color: white;
-        }
-
-        .add-btn {
-            display: inline-block;
-            padding: 10px 18px;
-            background: #16a34a;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 20px;
-        }
-    </style>
 </head>
-
 <body>
 
-<div class="container">
 
-    <h2>My Vehicles</h2>
+<style>
+    .vehicle-container {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 25px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
 
-    <a href="{% url 'add_vehicle' %}" class="add-btn">
-        + Add New Vehicle
-    </a>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
 
-    {% if vehicles %}
+    .page-header h2 {
+        color: #1e293b;
+        margin: 0;
+        font-weight: 700;
+    }
 
-    <table>
-        <tr>
-            <th>Vehicle Number</th>
-            <th>Brand</th>
-            <th>Model</th>
-            <th>Year</th>
-            <th>Fuel Type</th>
-            <th>Current KM</th>
-            <th>Action</th>
-        </tr>
+    .add-btn {
+        background: #2563eb;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: 600;
+    }
 
-        {% for vehicle in vehicles %}
+    .add-btn:hover {
+        background: #1d4ed8;
+        color: white;
+    }
 
-        <tr>
-            <td>{{ vehicle.vehicle_number }}</td>
-            <td>{{ vehicle.brand }}</td>
-            <td>{{ vehicle.model }}</td>
-            <td>{{ vehicle.manufacturing_year }}</td>
-            <td>{{ vehicle.fuel_type }}</td>
-            <td>{{ vehicle.current_odometer }}</td>
-            <td>
-    <a href="{% url 'edit_vehicle' vehicle.id %}">
-        Edit
-    </a>
-     <a href="{% url 'delete_vehicle' vehicle.id %}">
-        Delete 
-    </a>
-        </tr>
+    .table-responsive {
+        overflow-x: auto;
+    }
 
-        {% endfor %}
+    .vehicle-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
 
-    </table>
+    .vehicle-table th {
+        background: #f1f5f9;
+        color: #334155;
+        padding: 14px;
+        text-align: left;
+        font-size: 14px;
+    }
 
-    {% else %}
+    .vehicle-table td {
+        padding: 14px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 14px;
+    }
 
-    <div class="empty">
-        <h3>No Vehicles Added Yet!</h3>
-        <p>Please add your first vehicle.</p>
+    .vehicle-table tr:hover {
+        background: #f8fafc;
+    }
+
+    .edit-btn {
+        display: inline-block;
+        background: #2563eb;
+        color: white;
+        padding: 7px 13px;
+        border-radius: 5px;
+        text-decoration: none;
+        margin-right: 5px;
+        font-size: 13px;
+    }
+
+    .edit-btn:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+    .delete-btn {
+        display: inline-block;
+        background: #dc2626;
+        color: white;
+        padding: 7px 13px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    .delete-btn:hover {
+        background: #b91c1c;
+        color: white;
+    }
+
+    .dashboard-section {
+        text-align: center;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .dashboard-btn {
+        display: inline-block;
+        background: #0f172a;
+        color: white;
+        padding: 11px 24px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .dashboard-btn:hover {
+        background: #334155;
+        color: white;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 30px;
+        color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+        .vehicle-container {
+            margin: 15px;
+            padding: 15px;
+        }
+
+        .page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+
+<div class="vehicle-container">
+
+    <div class="page-header">
+        <h2>My Vehicles</h2>
+
+        <a href="{% url 'add_vehicle' %}" class="add-btn">
+            + Add New Vehicle
+        </a>
     </div>
 
-    {% endif %}
+
+    <div class="table-responsive">
+
+        <table class="vehicle-table">
+
+            <thead>
+                <tr>
+                    <th>Vehicle Number</th>
+                    <th>Brand</th>
+                    <th>Model</th>
+                    <th>Year</th>
+                    <th>Fuel Type</th>
+                    <th>Current KM</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for vehicle in vehicles %}
+
+                <tr>
+                    <td>{{ vehicle.vehicle_number }}</td>
+                    <td>{{ vehicle.brand }}</td>
+                    <td>{{ vehicle.model }}</td>
+                    <td>{{ vehicle.manufacturing_year }}</td>
+                    <td>{{ vehicle.fuel_type }}</td>
+                    <td>{{ vehicle.current_odometer }}</td>
+
+                    <td>
+                        <a href="{% url 'edit_vehicle' vehicle.id %}"
+                           class="edit-btn">
+                            Edit
+                        </a>
+
+                        <a href="{% url 'delete_vehicle' vehicle.id %}"
+                           class="delete-btn">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        No vehicles found. Please add your first vehicle.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <div class="dashboard-section">
+
+        <a href="{% url 'home' %}" class="dashboard-btn">
+            ← Go to Dashboard
+        </a>
+
+    </div>
 
 </div>
 

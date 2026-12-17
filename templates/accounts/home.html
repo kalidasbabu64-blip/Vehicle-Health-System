@@ -5,137 +5,277 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Vehicle Health Dashboard</title>
+    <title>Vehicle Health System | Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         body {
             font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
+            background: #f4f6fb;
+            color: #1e293b;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            background: #172554;
+            color: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #94a3b8;
+            margin: 25px 12px 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 13px 14px;
+            border-radius: 8px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            min-width: 0;
             padding: 30px;
         }
 
-        .container {
-            max-width: 1100px;
-            margin: auto;
-        }
-
         .header {
-            background: #1e3a8a;
-            color: white;
-            padding: 25px;
-            border-radius: 12px;
+            background: white;
+            padding: 23px 26px;
+            border-radius: 13px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
             gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
         }
 
         .header h1 {
-            margin: 0 0 10px;
+            font-size: 25px;
+            margin-bottom: 7px;
         }
 
         .header p {
-            margin: 0;
+            color: #64748b;
+            font-size: 14px;
         }
 
         .logout-btn {
-            background: #dc2626;
+            background: #ef4444;
             color: white;
             border: none;
-            padding: 12px 22px;
-            border-radius: 6px;
+            padding: 11px 20px;
+            border-radius: 7px;
             cursor: pointer;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
         }
 
         .section-title {
-            margin-top: 35px;
-            color: #1e293b;
+            font-size: 19px;
+            margin: 30px 0 18px;
         }
 
-        .dashboard-cards {
+        /* OVERVIEW CARDS */
+
+        .overview {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
         }
 
-        .dashboard-cards a {
-            text-decoration: none;
-            color: inherit;
-        }
-
-        .card {
+        .stat-card {
             background: white;
-            padding: 25px;
+            padding: 23px;
             border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
-            border-left: 5px solid #2563eb;
-            transition: transform 0.2s;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.04);
+            border-top: 4px solid #2563eb;
         }
 
-        .card:hover {
-            transform: translateY(-5px);
+        .stat-card p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
         }
 
-        .card h3 {
-            color: #475569;
-            margin-top: 0;
+        .stat-card h2 {
+            font-size: 32px;
         }
 
-        .card h2 {
-            font-size: 35px;
-            margin-bottom: 0;
-            color: #1e293b;
+        .blue { border-color: #2563eb; }
+        .green { border-color: #16a34a; }
+        .orange { border-color: #f59e0b; }
+        .red { border-color: #ef4444; }
+
+        /* PANELS */
+
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.04);
         }
 
-        .today {
-            border-left-color: #f59e0b;
+        .chart-container {
+            height: 320px;
+            position: relative;
         }
 
-        .upcoming {
-            border-left-color: #2563eb;
+        /* TABLES */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
         }
 
-        .overdue {
-            border-left-color: #dc2626;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
         }
 
-        .completed {
-            border-left-color: #16a34a;
+        th, td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
         }
 
-        .links {
-            margin-top: 35px;
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
+        th {
+            color: #64748b;
+            background: #f8fafc;
         }
 
-        .links a {
-            background: #1e3a8a;
-            color: white;
-            text-decoration: none;
-            padding: 13px 20px;
-            border-radius: 6px;
+        td {
+            color: #334155;
         }
 
-        .links a:hover {
-            background: #1d4ed8;
+        .empty {
+            color: #94a3b8;
+            text-align: center;
+            padding: 25px;
         }
 
-        @media (max-width: 600px) {
-            body {
+        /* DOCUMENT EXPIRY */
+
+        .expiry-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .expiry-card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.04);
+        }
+
+        .expiry-card h3 {
+            font-size: 15px;
+            margin-bottom: 14px;
+        }
+
+        .expiry-card h2 {
+            font-size: 30px;
+        }
+
+        .expiry-card p {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .warning {
+            border-left: 5px solid #f59e0b;
+        }
+
+        .danger {
+            border-left: 5px solid #ef4444;
+        }
+
+        .safe {
+            border-left: 5px solid #16a34a;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .overview {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .brand {
+                margin-bottom: 20px;
+            }
+
+            .main {
                 padding: 15px;
+            }
+
+            .overview,
+            .expiry-grid {
+                grid-template-columns: 1fr;
             }
 
             .header {
                 align-items: flex-start;
+            }
+
+            .chart-container {
+                height: 250px;
             }
         }
     </style>
@@ -143,92 +283,283 @@
 
 <body>
 
-<div class="container">
+<div class="layout">
 
-    <div class="header">
+    <!-- SIDEBAR -->
 
-        <div>
-            <h1>Vehicle Health System</h1>
-            <p>Welcome, {{ request.user.first_name }}!</p>
-            <p>Manage your vehicle health and service reminders.</p>
+    <aside class="sidebar">
+
+        <div class="brand">🚘 Vehicle Health</div>
+
+        <div class="menu-title">Main Menu</div>
+
+        <a href="{% url 'home' %}" class="active">📊 Dashboard</a>
+        <a href="{% url 'vehicle_list' %}">🚗 My Vehicles</a>
+        <a href="{% url 'service_list' %}">🔧 Service History</a>
+        <a href="{% url 'reminder_list' %}">🔔 Reminders</a>
+
+        <div class="menu-title">Quick Actions</div>
+
+        <a href="{% url 'add_vehicle' %}">＋ Add Vehicle</a>
+        <a href="{% url 'add_service' %}">＋ Add Service</a>
+        <a href="{% url 'add_reminder' %}">＋ Add Reminder</a>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <!-- HEADER -->
+
+        <header class="header">
+
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p>Welcome back, {{ request.user.first_name }}! Manage your vehicle health.</p>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+
+        </header>
+
+
+        <!-- 1. OVERVIEW CARDS -->
+
+        <h2 class="section-title">Overview</h2>
+
+        <div class="overview">
+
+            <div class="stat-card blue">
+                <p>🚗 Total Vehicles</p>
+                <h2>{{ total_vehicles }}</h2>
+            </div>
+
+            <div class="stat-card green">
+                <p>🔧 Total Services</p>
+                <h2>{{ total_services }}</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <p>🔔 Pending Reminders</p>
+                <h2>{{ pending_reminders }}</h2>
+            </div>
+
+            <div class="stat-card red">
+                <p>✓ Completed Reminders</p>
+                <h2>{{ completed_reminders }}</h2>
+            </div>
+
         </div>
 
-        <form method="POST" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="logout-btn">
-                Logout
-            </button>
-        </form>
 
-    </div>
+        <!-- 2. MONTHLY ANALYTICS -->
 
-    
-<h2 class="section-title">Reminder Dashboard</h2>
+        <h2 class="section-title">Monthly Service Analytics</h2>
 
-<div class="dashboard-cards">
+        <div class="panel">
 
-    <a href="{% url 'reminder_list' %}?filter=today">
-        <div class="card today">
-            <h3>Due Today</h3>
-            <h2>{{ due_today }}</h2>
+            <div class="chart-container">
+                <canvas id="serviceChart"></canvas>
+            </div>
+
         </div>
-    </a>
 
-    <a href="{% url 'reminder_list' %}?filter=upcoming">
-        <div class="card upcoming">
-            <h3>Upcoming (7 Days)</h3>
-            <h2>{{ upcoming }}</h2>
-        </div>
-    </a>
 
-    <a href="{% url 'reminder_list' %}?filter=overdue">
-        <div class="card overdue">
-            <h3>Overdue</h3>
-            <h2>{{ overdue }}</h2>
-        </div>
-    </a>
+        <!-- 3. RECENT SERVICES -->
 
-    <a href="{% url 'reminder_list' %}?filter=completed">
-        <div class="card completed">
-            <h3>Completed</h3>
-            <h2>{{ completed }}</h2>
+        <h2 class="section-title">Recent Service Activities</h2>
+
+        <div class="panel">
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Service Type</th>
+                            <th>Service Center</th>
+                            <th>Date</th>
+                            <th>Cost</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for service in recent_services %}
+
+                        <tr>
+                            <td>{{ service.vehicle.vehicle_number }}</td>
+                            <td>{{ service.service_type }}</td>
+                            <td>{{ service.service_center }}</td>
+                            <td>{{ service.service_date|date:"d M Y" }}</td>
+                            <td>₹{{ service.cost }}</td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                No service records found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
         </div>
-    </a>
+
+
+        <!-- 4. UPCOMING REMINDERS -->
+
+        <h2 class="section-title">Upcoming Reminders</h2>
+
+        <div class="panel">
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Reminder</th>
+                            <th>Vehicle</th>
+                            <th>Type</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for reminder in upcoming_reminders %}
+
+                        <tr>
+                            <td>{{ reminder.title }}</td>
+                            <td>{{ reminder.vehicle.vehicle_number }}</td>
+                            <td>{{ reminder.reminder_type }}</td>
+                            <td>{{ reminder.reminder_date|date:"d M Y" }}</td>
+                            <td>{{ reminder.status }}</td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                No upcoming reminders.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- 5. DOCUMENT EXPIRY -->
+
+        <h2 class="section-title">Document Expiry Summary</h2>
+
+        <div class="expiry-grid">
+
+            <div class="expiry-card warning">
+                <h3>🛡️ Insurance Expiring Soon</h3>
+                <h2>{{ insurance_expiring }}</h2>
+                <p>Within the next 30 days</p>
+                <p>Already expired: {{ expired_insurance }}</p>
+            </div>
+
+            <div class="expiry-card warning">
+                <h3>📄 PUC Expiring Soon</h3>
+                <h2>{{ pollution_expiring }}</h2>
+                <p>Within the next 30 days</p>
+                <p>Already expired: {{ expired_pollution }}</p>
+            </div>
+
+        </div>
+
+    </main>
 
 </div>
 
-<h2 class="section-title">Vehicle Document Expiry Summary</h2>
 
-<div class="dashboard-cards">
+<!-- CHART.JS -->
 
-    <div class="card overdue">
-        <h3>Insurance Expiring Soon</h3>
-        <h2>{{ insurance_expiring }}</h2>
-        <p>Within 30 Days</p>
-    </div>
+{{ service_chart_labels|json_script:"service-labels" }}
+{{ service_chart_data|json_script:"service-data" }}
 
-    <div class="card today">
-        <h3>PUC Expiring Soon</h3>
-        <h2>{{ pollution_expiring }}</h2>
-        <p>Within 30 Days</p>
-    </div>
+<script>
 
-</div>
+    const labels = JSON.parse(
+        document.getElementById("service-labels").textContent
+    );
 
-<h2 class="section-title">Quick Access</h2>
+    const serviceData = JSON.parse(
+        document.getElementById("service-data").textContent
+    );
 
-<div class="links">
+    const ctx = document.getElementById("serviceChart");
 
-    <a href="{% url 'vehicle_list' %}">My Vehicles</a>
-    <a href="{% url 'add_vehicle' %}">Add Vehicle</a>
-    <a href="{% url 'service_list' %}">Service History</a>
-    <a href="{% url 'add_service' %}">Add Service</a>
-    <a href="{% url 'reminder_list' %}">All Reminders</a>
-    <a href="{% url 'add_reminder' %}">Add Reminder</a>
+    new Chart(ctx, {
 
-</div>
-</div>
+        type: "bar",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Number of Services",
+                data: serviceData,
+                backgroundColor: "#2563eb",
+                borderRadius: 7,
+                maxBarThickness: 55
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: true,
+                    position: "top"
+                }
+            },
+
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+
 </body>
 </html>
-
-
