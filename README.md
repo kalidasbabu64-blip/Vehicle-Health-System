@@ -73,3 +73,20 @@ python manage.py runserver
 Open in browser:
 
 http://127.0.0.1:8000/
+
+## 📸 Project Screenshots
+
+### Login Page
+![Login Page](screenshots/login.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### My Vehicles
+![My Vehicles](screenshots/vehicles.png)
+
+### Service History
+![Service History](screenshots/services.png)
+
+### Reminders
+![Reminders](screenshots/reminders.png)
